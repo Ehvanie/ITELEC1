@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android Activity Lifecycle Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom class for active state in the diagram */
+        .lifecycle-state.active {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #2563eb; /* border-blue-700 */
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .lifecycle-state.active .subtitle {
+            color: #dbeafe; /* blue-100 */
+        }
+        /* Custom class for disabled buttons */
+        .sim-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* Ensure SVG is behind the content */
+        #lifecycle-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        /* Ensure state boxes are on top of the SVG */
+        .lifecycle-state {
+            position: relative;
+            z-index: 1;
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <main class="w-full max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-slate-900">Android Activity Lifecycle</h1>
+            <p class="text-slate-500 mt-2">Interact with the buttons below to see the lifecycle in action.</p>
+        </div>
+
+        <!-- Lifecycle Diagram -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 mb-8 relative">
+            <svg id="lifecycle-svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 800 500">
+                <!-- Define arrow marker -->
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+                    </marker>
+                </defs>
+                <!-- SVG Paths for connectors -->
+                <path d="M 400 65 V 115" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onCreate -> onStart -->
+                <path d="M 400 165 V 215" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onStart -> onResume -->
+                <path d="M 350 240 H 220" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onResume -> onPause -->
+                <path d="M 170 340 V 390" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onPause -> onStop -->
+                <path d="M 220 415 H 630" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onStop -> onRestart -->
+                <path d="M 450 240 H 580" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onResume -> onRestart (via return to app) -->
+                <path d="M 170 440 V 490" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"></path> <!-- onStop -> onDestroy -->
+            </svg>
+            
+            <div class="grid grid-cols-3 gap-y-12 items-center justify-items-center text-center">
+                <!-- Row 1 -->
+                <div class="col-start-2">
+                    <div id="onCreate" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onCreate()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity created</p>
+                    </div>
+                </div>
+                <!-- Row 2 -->
+                <div class="col-start-2">
+                    <div id="onStart" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onStart()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity visible</p>
+                    </div>
+                </div>
+                <!-- Row 3 -->
+                <div class="col-start-2">
+                    <div id="onResume" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onResume()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity in foreground</p>
+                    </div>
+                </div>
+                <!-- Row 4 -->
+                <div class="col-start-1">
+                    <div id="onPause" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onPause()</p>
+                        <p class="subtitle text-xs text-slate-500">Losing focus</p>
+                    </div>
+                </div>
+                <div class="col-start-3">
+                     <div id="onRestart" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onRestart()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity restarting</p>
+                    </div>
+                </div>
+                <!-- Row 5 -->
+                <div class="col-start-1">
+                    <div id="onStop" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onStop()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity not visible</p>
+                    </div>
+                </div>
+                <!-- Row 6 -->
+                <div class="col-start-3">
+                    <div id="onDestroy" class="lifecycle-state bg-slate-100 rounded-lg p-4 w-48 border-2 border-slate-200">
+                        <p class="font-semibold">onDestroy()</p>
+                        <p class="subtitle text-xs text-slate-500">Activity destroyed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Controls and Log -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Simulate Events -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-xl font-bold mb-4">Simulate Events</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="btnLaunch" class="sim-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">Launch App</button>
+                    <button id="btnNavigate" class="sim-btn bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">Navigate Away</button>
+                    <button id="btnBackground" class="sim-btn bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">App to Background</button>
+                    <button id="btnReturn" class="sim-btn bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">Return to App</button>
+                    <button id="btnClose" class="sim-btn bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-lg transition-colors">Close App</button>
+                    <button id="btnReset" class="sim-btn bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg transition-colors col-span-2">Reset Simulation</button>
+                </div>
+            </div>
+
+            <!-- Lifecycle Log -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-xl font-bold mb-4">Lifecycle Log</h2>
+                <div id="log" class="bg-slate-100 rounded-lg p-4 h-56 overflow-y-auto text-sm font-mono text-slate-600">
+                    Waiting for simulation to start...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const logElement = document.getElementById('log');
+            const stateElements = {
+                onCreate: document.getElementById('onCreate'),
+                onStart: document.getElementById('onStart'),
+                onResume: document.getElementById('onResume'),
+                onPause: document.getElementById('onPause'),
+                onStop: document.getElementById('onStop'),
+                onDestroy: document.getElementById('onDestroy'),
+                onRestart: document.getElementById('onRestart'),
+            };
+            const buttons = {
+                launch: document.getElementById('btnLaunch'),
+                navigate: document.getElementById('btnNavigate'),
+                background: document.getElementById('btnBackground'),
+                return: document.getElementById('btnReturn'),
+                close: document.getElementById('btnClose'),
+                reset: document.getElementById('btnReset'),
+            };
+
+            // --- State ---
+            let currentState = 'NONE'; // NONE, CREATED, STARTED, RESUMED, PAUSED, STOPPED, DESTROYED
+            let activeStateElement = null;
+
+            // --- Utility Functions ---
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            const clearLog = () => {
+                logElement.innerHTML = 'Waiting for simulation to start...';
+            };
+
+            const addToLog = (message) => {
+                if (logElement.innerHTML.includes('Waiting')) {
+                    logElement.innerHTML = '';
+                }
+                const timestamp = new Date().toLocaleTimeString();
+                logElement.innerHTML += [${timestamp}] ${message}<br>;
+                logElement.scrollTop = logElement.scrollHeight; // Auto-scroll
+            };
+
+            const highlightState = (stateKey) => {
+                if (activeStateElement) {
+                    activeStateElement.classList.remove('active');
+                }
+                if (stateElements[stateKey]) {
+                    const el = stateElements[stateKey];
+                    el.classList.add('active');
+                    activeStateElement = el;
+                }
+            };
+
+            const updateButtonStates = () => {
+                // Default: disable all action buttons
+                buttons.launch.disabled = true;
+                buttons.navigate.disabled = true;
+                buttons.background.disabled = true;
+                buttons.return.disabled = true;
+                buttons.close.disabled = true;
+
+                // Enable based on current state
+                switch (currentState) {
+                    case 'NONE':
+                        buttons.launch.disabled = false;
+                        break;
+                    case 'RESUMED':
+                        buttons.navigate.disabled = false;
+                        buttons.background.disabled = false;
+                        buttons.close.disabled = false;
+                        break;
+                    case 'STOPPED':
+                        buttons.return.disabled = false;
+                        buttons.close.disabled = false; // Can close from stopped state
+                        break;
+                    case 'DESTROYED':
+                        // All action buttons remain disabled
+                        break;
+                }
+            };
+            
+            // --- Simulation Logic ---
+            async function transition(stateKey, methodName, description) {
+                highlightState(stateKey);
+                addToLog(${methodName}: ${description});
+                currentState = stateKey.replace('on', '').toUpperCase();
+                updateButtonStates();
+                await sleep(500); // Wait for half a second to make it visible
+            }
+
+            async function handleLaunch() {
+                if (currentState !== 'NONE') return;
+                await transition('onCreate', 'onCreate()', 'Activity is being created.');
+                await transition('onStart', 'onStart()', 'Activity is becoming visible to the user.');
+                await transition('onResume', 'onResume()', 'Activity is in the foreground and ready for interaction.');
+            }
+
+            async function handleNavigateOrBackground() {
+                if (currentState !== 'RESUMED') return;
+                await transition('onPause', 'onPause()', 'Another activity is coming into the foreground.');
+                await transition('onStop', 'onStop()', 'Activity is no longer visible to the user.');
+            }
+
+            async function handleReturn() {
+                if (currentState !== 'STOPPED') return;
+                await transition('onRestart', 'onRestart()', 'Activity is being restarted after being stopped.');
+                await transition('onStart', 'onStart()', 'Activity is becoming visible again.');
+                await transition('onResume', 'onResume()', 'Activity has returned to the foreground.');
+            }
+            
+            async function handleClose() {
+                if (currentState === 'NONE' || currentState === 'DESTROYED') return;
+                
+                if (currentState === 'RESUMED') {
+                    await transition('onPause', 'onPause()', 'Activity is pausing before being closed.');
+                }
+                if (currentState !== 'STOPPED') {
+                     await transition('onStop', 'onStop()', 'Activity is stopping before being closed.');
+                }
+                await transition('onDestroy', 'onDestroy()', 'Activity is being destroyed.');
+            }
+
+            function handleReset() {
+                currentState = 'NONE';
+                clearLog();
+                if (activeStateElement) {
+                    activeStateElement.classList.remove('active');
+                    activeStateElement = null;
+                }
+                updateButtonStates();
+                addToLog('Simulation has been reset.');
+            }
+
+            // --- Event Listeners ---
+            buttons.launch.addEventListener('click', handleLaunch);
+            buttons.navigate.addEventListener('click', handleNavigateOrBackground);
+            buttons.background.addEventListener('click', handleNavigateOrBackground);
+            buttons.return.addEventListener('click', handleReturn);
+            buttons.close.addEventListener('click', handleClose);
+            buttons.reset.addEventListener('click', handleReset);
+
+            // --- Initial State ---
+            updateButtonStates();
+        });
+    </script>
+</body>
+</html>
